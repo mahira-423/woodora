@@ -17,6 +17,9 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f9f9f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
         
         .navbar-brand {
@@ -55,6 +58,7 @@
             border: none;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             margin-bottom: 30px;
+            height: 100%;
         }
         
         .product-card:hover {
@@ -63,6 +67,7 @@
         
         .product-image {
             height: 250px;
+            width: 100%;
             object-fit: cover;
         }
         
@@ -90,65 +95,86 @@
         footer {
             background-color: #2c3e50;
             color: white;
+            margin-top: auto;
         }
         
         .contact-info i {
             color: var(--secondary-color);
             margin-right: 10px;
         }
-        /* Add these styles to your existing CSS in layouts/app.blade.php */
-
-.rating {
-    font-size: 0.9rem;
-}
-
-.map-placeholder {
-    border-radius: 8px;
-    min-height: 300px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-.store-hours div:last-child {
-    border-bottom: none !important;
-}
-
-.social-links .btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.card {
-    transition: all 0.3s ease;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-}
-
-.badge.bg-light {
-    font-size: 0.75rem;
-    font-weight: normal;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .contact-info .card {
-        margin-bottom: 1rem;
-    }
-    
-    .store-hours div {
-        flex-direction: column;
-        text-align: center;
-    }
-    
-}
+        
+        .rating {
+            font-size: 0.9rem;
+        }
+        
+        .map-placeholder {
+            border-radius: 8px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .store-hours div:last-child {
+            border-bottom: none !important;
+        }
+        
+        .social-links .btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .badge.bg-light {
+            font-size: 0.75rem;
+            font-weight: normal;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .contact-info .card {
+                margin-bottom: 1rem;
+            }
+            
+            .store-hours div {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .hero-section {
+                padding: 100px 0;
+            }
+        }
+        
+        /* Admin styles */
+        .admin-sidebar {
+            min-height: calc(100vh - 56px);
+            background-color: #2c3e50;
+        }
+        
+        .admin-sidebar .nav-link {
+            color: #ecf0f1;
+        }
+        
+        .admin-sidebar .nav-link:hover {
+            background-color: #34495e;
+        }
+        
+        .admin-sidebar .nav-link.active {
+            background-color: #3498db;
+        }
     </style>
 </head>
 <body>
@@ -156,7 +182,7 @@
     @include('partials.header')
 
     <!-- Main Content -->
-    <main>
+    <main class="flex-grow-1">
         @yield('content')
     </main>
 
@@ -164,33 +190,7 @@
     @include('partials.footer')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Simple cart functionality
-        let cartCount = 0;
-        const cartItems = [];
-        
-        // Add to cart functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('.add-to-cart').forEach(button => {
-                button.addEventListener('click', function() {
-                    const product = this.getAttribute('data-product');
-                    const price = parseFloat(this.getAttribute('data-price'));
-                    const quantity = parseInt(this.parentElement.querySelector('.quantity-selector').value);
-                    
-                    cartCount += quantity;
-                    document.getElementById('cart-count').textContent = cartCount;
-                    
-                    // Add to cart items array
-                    for (let i = 0; i < quantity; i++) {
-                        cartItems.push({ product, price });
-                    }
-                    
-                    // Show alert
-                    alert(`${quantity} ${product}(s) added to cart!`);
-                });
-            });
-        });
-    </script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     
     @yield('scripts')
 </body>

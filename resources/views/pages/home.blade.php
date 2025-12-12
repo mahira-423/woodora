@@ -18,24 +18,34 @@
                 @foreach($featuredProducts as $product)
                 <div class="col-md-4">
                     <div class="card product-card">
-                        <img src="{{ $product['image'] }}" class="card-img-top product-image" alt="{{ $product['name'] }}">
+                        <a href="{{ route('product.show', $product) }}">
+                            <img src="{{ $product->image }}" class="card-img-top product-image" alt="{{ $product->name }}">
+                        </a>
                         <div class="card-body">
-                            <h5 class="card-title">{{ $product['name'] }}</h5>
-                            <p class="card-text">{{ $product['description'] }}</p>
-                            <p class="price">${{ number_format($product['price'], 2) }}</p>
+                            <h5 class="card-title">
+                                <a href="{{ route('product.show', $product) }}" class="text-decoration-none text-dark">
+                                    {{ $product->name }}
+                                </a>
+                            </h5>
+                            <p class="card-text">{{ Str::limit($product->description, 100) }}</p>
+                            <p class="price">${{ number_format($product->price, 2) }}</p>
                             <div class="d-flex justify-content-between align-items-center">
-                                <select class="form-select quantity-selector">
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                    <option value="5">5</option>
+                                <select class="form-select quantity-selector" id="home-quantity-{{ $product->id }}">
+                                    @for($i = 1; $i <= min(5, $product->stock); $i++)
+                                    <option value="{{ $i }}">{{ $i }}</option>
+                                    @endfor
                                 </select>
+                                @if($product->stock > 0)
                                 <button class="btn btn-primary add-to-cart" 
-                                        data-product="{{ $product['name'] }}" 
-                                        data-price="{{ $product['price'] }}">
+                                        data-product-id="{{ $product->id }}" 
+                                        data-product-name="{{ $product->name }}">
                                     <i class="fas fa-cart-plus"></i> Add to Cart
                                 </button>
+                                @else
+                                <button class="btn btn-secondary" disabled>
+                                    Out of Stock
+                                </button>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -59,9 +69,50 @@
                     <p>Each piece in our collection is carefully designed and constructed using only the finest materials, ensuring that your investment will bring beauty and comfort to your home for years to come.</p>
                 </div>
                 <div class="col-md-6">
-                    <img src="https://images.unsplash.com/photo-1601760561441-16420502c7e0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80" class="img-fluid rounded" alt="Woodworking">
+                    <img src="https://images.unsplash.com/photo-1601760561441-16420502c7e0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80" class="img-fluid rounded shadow" alt="Woodworking">
                 </div>
             </div>
         </div>
     </section>
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add to cart functionality for home page
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            const productName = this.getAttribute('data-product-name');
+            const quantity = document.getElementById(`home-quantity-${productId}`).value;
+            
+            fetch(`/cart/add/${productId}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    quantity: quantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${quantity} ${productName}(s) added to cart!`);
+                    // Update cart count
+                    document.getElementById('cart-count').textContent = data.cart_count;
+                } else {
+                    alert(data.message || 'Failed to add to cart');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        });
+    });
+});
+</script>
 @endsection
